@@ -16,10 +16,11 @@ def get_connection():
         port=int(os.getenv("DB_PORT", 3306)),
         user=os.getenv("DB_USER", "root"),
         password=os.getenv("DB_PASSWORD", ""),
-        database=os.getenv("DB_NAME", "paseya_db"),
+        database=os.getenv("DB_NAME", "defaultdb"),
         charset="utf8mb4",
         cursorclass=DictCursor,
         autocommit=True,
+        ssl={"ssl": {}},
     )
 
 
@@ -118,3 +119,14 @@ def confirmar_pago(orden_id: str, minutos_validez: int = 60) -> dict | None:
     finally:
         conn.close()
     return obtener_orden(orden_id)
+
+
+def listar_ordenes() -> list[dict]:
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT * FROM ordenes ORDER BY creado_en DESC")
+            rows = cursor.fetchall()
+            return [_serializar_orden(r) for r in rows]
+    finally:
+        conn.close()

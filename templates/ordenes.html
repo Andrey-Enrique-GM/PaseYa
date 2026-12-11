@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaseYa — Registro de Órdenes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <main class="container container-wide">
+
+    <nav class="top-nav">
+      <div class="brand">Pase<span class="accent">Ya</span></div>
+      <a href="{{ url_for('index') }}" class="btn-nav">Volver a Cobrar</a>
+    </nav>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Recaudado (Pagadas)</span>
+        <strong class="stat-value">${{ "%.2f"|format(total_recaudado) }} MXN</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Órdenes Completadas</span>
+        <strong class="stat-value">{{ total_pagadas }} / {{ ordenes|length }}</strong>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Historial de Órdenes en Base de Datos</h2>
+
+      {% if ordenes %}
+      <div class="table-wrapper">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Concepto</th>
+              <th>Monto</th>
+              <th>Estatus</th>
+              <th>Código / Ficha</th>
+              <th>Creado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in ordenes %}
+            <tr>
+              <td><strong>{{ o.id }}</strong></td>
+              <td>{{ o.concepto }}</td>
+              <td>${{ "%.2f"|format(o.monto) }}</td>
+              <td>
+                {% if o.estatus == 'PAGADO' %}
+                  <span class="pill pill-paid">PAGADO</span>
+                {% else %}
+                  <span class="pill pill-pending">PENDIENTE</span>
+                {% endif %}
+              </td>
+              <td><code>{{ o.codigo_acceso or '—' }}</code></td>
+              <td>{{ o.creado_en.replace('T', ' ') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="hint">Aún no hay órdenes registradas en la base de datos.</p>
+      {% endif %}
+    </section>
+  </main>
+  
+</body>
+</html>

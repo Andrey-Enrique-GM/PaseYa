@@ -6,7 +6,14 @@ import requests
 import qrcode
 from flask import Flask, render_template, request, jsonify
 from dotenv import load_dotenv
-from database import init_db, crear_orden, obtener_orden, obtener_por_referencia, confirmar_pago
+from database import (
+    init_db,
+    crear_orden,
+    obtener_orden,
+    obtener_por_referencia,
+    confirmar_pago,
+    listar_ordenes,
+)
 
 load_dotenv()
 
@@ -33,10 +40,23 @@ def index():
     return render_template("index.html", simulation_mode=SIMULATION_MODE)
 
 
+@app.route("/ordenes")
+def ver_ordenes():
+    ordenes = listar_ordenes()
+    total_recaudado = sum(o["monto"] for o in ordenes if o["estatus"] == "PAGADO")
+    total_pagadas = sum(1 for o in ordenes if o["estatus"] == "PAGADO")
+    return render_template(
+        "ordenes.html",
+        ordenes=ordenes,
+        total_recaudado=total_recaudado,
+        total_pagadas=total_pagadas,
+    )
+
+
 @app.route("/api/crear-cobro", methods=["POST"])
 def api_crear_cobro():
     data = request.get_json(silent=True) or {}
-    concepto = str(data.get("concepto", "Pase de Acceso 1 Hora")).strip()
+    concepto = str(data.get("concepto", "Pase General")).strip()
     try:
         monto = round(float(data.get("monto", 5.00)), 2)
     except (ValueError, TypeError):
@@ -87,7 +107,6 @@ def api_estado_orden(orden_id):
 @app.route("/webhook/pey", methods=["POST"])
 def webhook_pey():
     payload = request.get_json(silent=True) or {}
-    # Soporta búsqueda por orden_id (simulación) o referencia_pey (webhook real)
     orden_id = payload.get("orden_id")
     referencia = payload.get("referencia") or payload.get("id")
     estatus = str(payload.get("estatus") or payload.get("status") or "").upper()
@@ -97,7 +116,9 @@ def webhook_pey():
         return jsonify({"error": "Orden no encontrada"}), 404
 
     if estatus in ("PAGADO", "LIQUIDADO", "PAID", "COMPLETED") or SIMULATION_MODE:
-        orden_actualizada = confirmar_pago(orden["id"])
+        # Asigna 24 horas (1440 min) si el monto es >= 15 MXN, o 1 hora (60 min) en caso contrario
+        minutos = 1440 if orden["monto"] >= 15.0 else 60
+        orden_actualizada = confirmar_pago(orden["id"], minutos_validez=minutos)
         return jsonify({"ok": True, "orden": orden_actualizada}), 200
 
     return jsonify({"ok": True, "mensaje": "Evento recibido sin cambio de estado"}), 200

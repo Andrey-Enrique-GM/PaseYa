@@ -1,3 +1,28 @@
+const MOLDES = {
+  wifi: {
+    titulo: "Renta de Wi-Fi",
+    opciones: [
+      { titulo: "Wi-Fi 1 Hora", concepto: "Renta Wi-Fi (1 Hora)", monto: "5.00" },
+      { titulo: "Wi-Fi 3 Horas", concepto: "Renta Wi-Fi (3 Horas)", monto: "12.00" },
+    ],
+  },
+  cafe: {
+    titulo: "Cafetería: Dona y Café",
+    opciones: [
+      { titulo: "Dona Glaseada", concepto: "Dona Glaseada Clásica", monto: "18.00" },
+      { titulo: "Combo Dona + Café", concepto: "Combo Dona + Café Americano", monto: "45.00" },
+    ],
+  },
+  concierto: {
+    titulo: "Entradas Concierto",
+    opciones: [
+      { titulo: "Entrada Básica", concepto: "Boleto Concierto — Entrada Básica", monto: "150.00" },
+      { titulo: "Entrada Especial VIP", concepto: "Boleto Concierto — Entrada Especial VIP", monto: "350.00" },
+    ],
+  },
+};
+
+let moldeActual = "wifi";
 let ordenActualId = null;
 let pollingInterval = null;
 
@@ -5,19 +30,51 @@ const stepSelect = document.getElementById("step-select");
 const stepQr = document.getElementById("step-qr");
 const stepUnlocked = document.getElementById("step-unlocked");
 
+const moldeTitulo = document.getElementById("molde-titulo");
+const opcion1Btn = document.getElementById("opcion-1");
+const opcion2Btn = document.getElementById("opcion-2");
 const conceptoInput = document.getElementById("concepto-input");
 const montoInput = document.getElementById("monto-input");
 
+const btnVerOrdenes = document.getElementById("btn-ver-ordenes");
+const headerIntro = document.getElementById("header-intro");
+const moldesBar = document.getElementById("moldes-bar");
 
-// Botones de planes rápidos
-document.querySelectorAll(".plan-btn").forEach((btn) => {
+
+function cargarMolde(clave) {
+  moldeActual = clave;
+  const data = MOLDES[clave];
+  moldeTitulo.textContent = data.titulo;
+
+  document.getElementById("opcion-1-titulo").textContent = data.opciones[0].titulo;
+  document.getElementById("opcion-1-precio").textContent = `$${data.opciones[0].monto} MXN`;
+
+  document.getElementById("opcion-2-titulo").textContent = data.opciones[1].titulo;
+  document.getElementById("opcion-2-precio").textContent = `$${data.opciones[1].monto} MXN`;
+
+  seleccionarOpcion(0);
+}
+
+
+function seleccionarOpcion(indice) {
+  const op = MOLDES[moldeActual].opciones[indice];
+  opcion1Btn.classList.toggle("active", indice === 0);
+  opcion2Btn.classList.toggle("active", indice === 1);
+  conceptoInput.value = op.concepto;
+  montoInput.value = op.monto;
+}
+
+// Cambio entre los 3 botones superiores de moldes
+document.querySelectorAll(".molde-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".plan-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".molde-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
-    conceptoInput.value = btn.dataset.concepto;
-    montoInput.value = btn.dataset.monto;
+    cargarMolde(btn.dataset.molde);
   });
 });
+
+opcion1Btn.addEventListener("click", () => seleccionarOpcion(0));
+opcion2Btn.addEventListener("click", () => seleccionarOpcion(1));
 
 
 // Generar QR de pago
@@ -53,7 +110,6 @@ document.getElementById("btn-generar").addEventListener("click", async () => {
 });
 
 
-// Consultar estado cada 2 segundos hasta que llegue el webhook
 function iniciarPolling(ordenId) {
   detenerPolling();
   pollingInterval = setInterval(async () => {
@@ -91,10 +147,14 @@ function mostrarPaseDesbloqueado(orden) {
 function mostrarVista(vistaActiva) {
   [stepSelect, stepQr, stepUnlocked].forEach((v) => v.classList.add("hidden"));
   vistaActiva.classList.remove("hidden");
+
+  const enSeleccion = vistaActiva === stepSelect;
+  btnVerOrdenes.classList.toggle("hidden", !enSeleccion);
+  headerIntro.classList.toggle("hidden", !enSeleccion);
+  moldesBar.classList.toggle("hidden", !enSeleccion);
 }
 
 
-// Botón de simulación local (solo aparece si SIMULATION_MODE=true)
 const btnSimular = document.getElementById("btn-simular");
 if (btnSimular) {
   btnSimular.addEventListener("click", async () => {

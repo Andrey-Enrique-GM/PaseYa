@@ -3,37 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PaseYa</title>
+  <title>PaseYa — Cobro y Acceso Instantáneo</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
 </head>
 <body>
   <main class="container">
 
-    <header class="header">
-      <h1>Pase<span class="accent">Ya</span></h1>
-      <p class="subtitle">Escanea, paga y desbloquea tu acceso al instante</p>
+    <nav class="top-nav">
+      <div class="brand">Pase<span class="accent">Ya</span></div>
+      <a href="{{ url_for('ver_ordenes') }}" id="btn-ver-ordenes" class="btn-nav">Ver Órdenes</a>
+    </nav>
+
+    <header class="header" id="header-intro">
+      <p class="subtitle">Selecciona un escenario, genera el QR y libera tu orden al instante</p>
     </header>
 
+    <!-- Selector de los 3 moldes -->
+    <div class="moldes-bar" id="moldes-bar">
+      <button type="button" class="molde-btn active" data-molde="wifi">Renta Wi-Fi</button>
+      <button type="button" class="molde-btn" data-molde="cafe">Dona y Café</button>
+      <button type="button" class="molde-btn" data-molde="concierto">Concierto</button>
+    </div>
 
-    <!-- PASO 1: Selección de pase -->
+
+    <!-- PASO 1: Selección de opción y edición -->
     <section id="step-select" class="card">
-      <h2>Selecciona tu pase</h2>
+      <h2 id="molde-titulo">Renta de Wi-Fi</h2>
+
       <div class="plans">
-        <button class="plan-btn active" data-concepto="Pase Wi-Fi Express (1 Hora)" data-monto="5.00">
-          <span class="plan-title">Wi-Fi Express 1h</span>
-          <span class="plan-price">$5.00 MXN</span>
+        <button type="button" class="plan-btn active" id="opcion-1">
+          <span class="plan-title" id="opcion-1-titulo">Wi-Fi 1 Hora</span>
+          <span class="plan-price" id="opcion-1-precio">$5.00 MXN</span>
         </button>
-        <button class="plan-btn" data-concepto="Pase Evento / Sala (Día completo)" data-monto="15.00">
-          <span class="plan-title">Acceso Día Completo</span>
-          <span class="plan-price">$15.00 MXN</span>
+        <button type="button" class="plan-btn" id="opcion-2">
+          <span class="plan-title" id="opcion-2-titulo">Wi-Fi 3 Horas</span>
+          <span class="plan-price" id="opcion-2-precio">$12.00 MXN</span>
         </button>
       </div>
 
       <div class="custom-box">
-        <label for="concepto-input">Concepto personalizado</label>
-        <input id="concepto-input" type="text" value="Pase Wi-Fi Express (1 Hora)" />
+        <label for="concepto-input">Concepto (editable)</label>
+        <input id="concepto-input" type="text" value="Renta Wi-Fi (1 Hora)" />
 
-        <label for="monto-input">Monto (MXN)</label>
+        <label for="monto-input">Precio MXN (editable)</label>
         <input id="monto-input" type="number" step="0.01" min="1" value="5.00" />
       </div>
 
@@ -44,7 +56,7 @@
     <!-- PASO 2: Esperando confirmación de pago -->
     <section id="step-qr" class="card hidden">
       <div class="badge pending">Esperando confirmación bancaria...</div>
-      <h2 id="qr-concepto">Pase Wi-Fi Express</h2>
+      <h2 id="qr-concepto">Renta Wi-Fi (1 Hora)</h2>
       <p class="amount-display" id="qr-monto">$5.00 MXN</p>
 
       <div class="qr-wrapper">
@@ -61,15 +73,15 @@
     </section>
 
 
-    <!-- PASO 3: Pase desbloqueado + Comprobante -->
+    <!-- PASO 3: Pase / Orden desbloqueada + Comprobante -->
     <section id="step-unlocked" class="card hidden">
       <div class="badge success">Pago Confirmado</div>
-      <h2>¡Acceso Desbloqueado!</h2>
+      <h2>¡Orden Liberada!</h2>
 
       <div class="pass-box">
-        <span class="pass-label">TU CÓDIGO DE ACCESO</span>
+        <span class="pass-label">CÓDIGO / FICHA DE ENTREGA</span>
         <div class="pass-code" id="unlocked-code">PASE-XXXXXX</div>
-        <p class="pass-expiry">Válido hasta las <strong id="unlocked-expiry">--:--</strong></p>
+        <p class="pass-expiry">Generado con vigencia hasta las <strong id="unlocked-expiry">--:--</strong></p>
       </div>
 
       <div class="receipt">
@@ -81,7 +93,7 @@
         <div class="receipt-row"><span>Hora Liquidación:</span><strong id="rec-hora">---</strong></div>
       </div>
 
-      <button id="btn-nuevo" class="btn-primary">Generar Nuevo Pase</button>
+      <button id="btn-nuevo" class="btn-primary">Generar Nuevo Cobro</button>
     </section>
   </main>
 
