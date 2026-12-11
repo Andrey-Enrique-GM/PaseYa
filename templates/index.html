@@ -1,1 +1,90 @@
-<!-- Interfaz única: selección de pase -> QR -> pase  -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaseYa</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <main class="container">
+
+    <header class="header">
+      <h1>Pase<span class="accent">Ya</span></h1>
+      <p class="subtitle">Escanea, paga y desbloquea tu acceso al instante</p>
+    </header>
+
+
+    <!-- PASO 1: Selección de pase -->
+    <section id="step-select" class="card">
+      <h2>Selecciona tu pase</h2>
+      <div class="plans">
+        <button class="plan-btn active" data-concepto="Pase Wi-Fi Express (1 Hora)" data-monto="5.00">
+          <span class="plan-title">Wi-Fi Express 1h</span>
+          <span class="plan-price">$5.00 MXN</span>
+        </button>
+        <button class="plan-btn" data-concepto="Pase Evento / Sala (Día completo)" data-monto="15.00">
+          <span class="plan-title">Acceso Día Completo</span>
+          <span class="plan-price">$15.00 MXN</span>
+        </button>
+      </div>
+
+      <div class="custom-box">
+        <label for="concepto-input">Concepto personalizado</label>
+        <input id="concepto-input" type="text" value="Pase Wi-Fi Express (1 Hora)" />
+
+        <label for="monto-input">Monto (MXN)</label>
+        <input id="monto-input" type="number" step="0.01" min="1" value="5.00" />
+      </div>
+
+      <button id="btn-generar" class="btn-primary">Generar QR de Pago</button>
+    </section>
+
+
+    <!-- PASO 2: Esperando confirmación de pago -->
+    <section id="step-qr" class="card hidden">
+      <div class="badge pending">Esperando confirmación bancaria...</div>
+      <h2 id="qr-concepto">Pase Wi-Fi Express</h2>
+      <p class="amount-display" id="qr-monto">$5.00 MXN</p>
+
+      <div class="qr-wrapper">
+        <img id="qr-image" alt="Código QR de pago" />
+      </div>
+
+      <p class="order-ref">Orden: <strong id="qr-orden-id">---</strong></p>
+      <p class="hint">Escanea el código desde tu app bancaria. La pantalla se desbloqueará automáticamente al acreditarse el pago.</p>
+
+      {% if simulation_mode %}
+      <button id="btn-simular" class="btn-secondary">Simular Webhook de Pago</button>
+      {% endif %}
+      <button id="btn-cancelar" class="btn-ghost">Cancelar</button>
+    </section>
+
+
+    <!-- PASO 3: Pase desbloqueado + Comprobante -->
+    <section id="step-unlocked" class="card hidden">
+      <div class="badge success">Pago Confirmado</div>
+      <h2>¡Acceso Desbloqueado!</h2>
+
+      <div class="pass-box">
+        <span class="pass-label">TU CÓDIGO DE ACCESO</span>
+        <div class="pass-code" id="unlocked-code">PASE-XXXXXX</div>
+        <p class="pass-expiry">Válido hasta las <strong id="unlocked-expiry">--:--</strong></p>
+      </div>
+
+      <div class="receipt">
+        <h3>Comprobante Digital Verificable</h3>
+        <div class="receipt-row"><span>Folio Orden:</span><strong id="rec-id">---</strong></div>
+        <div class="receipt-row"><span>Referencia:</span><strong id="rec-ref">---</strong></div>
+        <div class="receipt-row"><span>Concepto:</span><strong id="rec-concepto">---</strong></div>
+        <div class="receipt-row"><span>Monto Pagado:</span><strong id="rec-monto">---</strong></div>
+        <div class="receipt-row"><span>Hora Liquidación:</span><strong id="rec-hora">---</strong></div>
+      </div>
+
+      <button id="btn-nuevo" class="btn-primary">Generar Nuevo Pase</button>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
