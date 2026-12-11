@@ -1,0 +1,1 @@
+# Servidor Flask (rutas de cobro, estado y webhook)

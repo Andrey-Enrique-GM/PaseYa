@@ -1,0 +1,1 @@
+// Lógica de creación de cobro y polling en tiempo real

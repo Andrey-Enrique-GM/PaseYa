@@ -1,0 +1,1 @@
+# Manejo ligero de MySQL para órdenes y pases
