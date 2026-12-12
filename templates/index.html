@@ -11,7 +11,10 @@
 
     <nav class="top-nav">
       <div class="brand">Pase<span class="accent">Ya</span></div>
-      <a href="{{ url_for('ver_ordenes') }}" id="btn-ver-ordenes" class="btn-nav">Ver Órdenes</a>
+      <div class="nav-actions" id="nav-actions">
+        <button type="button" id="btn-ajustes" class="btn-nav btn-nav-secondary">Ajustes</button>
+        <a href="{{ url_for('ver_ordenes') }}" id="btn-ver-ordenes" class="btn-nav">Ver Órdenes</a>
+      </div>
     </nav>
 
     <header class="header" id="header-intro">
@@ -95,6 +98,56 @@
 
       <button id="btn-nuevo" class="btn-primary">Generar Nuevo Cobro</button>
     </section>
+
+    
+    <!-- MODAL DE AJUSTES -->
+    <div id="modal-ajustes" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Configuración de Cobros</h3>
+          <button type="button" id="btn-cerrar-modal" class="modal-close">&times;</button>
+        </div>
+
+        <div class="mode-switch">
+          <button type="button" id="mode-sim-btn" class="mode-btn active">Modo Simulación</button>
+          <button type="button" id="mode-prod-btn" class="mode-btn">Modo Producción</button>
+        </div>
+
+        <!-- Aviso de seguridad al intentar activar Producción -->
+        <div id="prod-security-alert" class="security-alert hidden">
+          <strong>Bloqueado por seguridad en demo pública</strong>
+          <p>
+            El cambio a <b>Modo Producción</b> está deshabilitado en esta instancia pública para evitar exponer o almacenar credenciales bancarias y llaves privadas de los usuarios. Para proteger tus datos personales, el prototipo se mantiene en <b>Modo Simulación</b>.
+          </p>
+        </div>
+
+        <!-- Campos de referencia para entorno productivo (solo lectura / bloqueados) -->
+        <div id="prod-fields" class="prod-fields hidden">
+          <label for="cfg-api-key">PEY API Key (Producción)</label>
+          <input id="cfg-api-key" type="password" placeholder="pey_live_••••••••••••••••" disabled />
+
+          <label for="cfg-webhook">Webhook Secret</label>
+          <input id="cfg-webhook" type="password" placeholder="whsec_••••••••••••••••" disabled />
+
+          <label for="cfg-clabe">CLABE Receptora (18 dígitos)</label>
+          <input id="cfg-clabe" type="text" placeholder="012180000000000000" disabled />
+        </div>
+
+        <!-- Opciones funcionales disponibles en simulación -->
+        <div class="settings-extra">
+          <label for="cfg-vigencia">Vigencia predeterminada del pase</label>
+          <select id="cfg-vigencia">
+            <option value="30">30 minutos</option>
+            <option value="60" selected>1 hora (60 min)</option>
+            <option value="180">3 horas (180 min)</option>
+            <option value="1440">Día completo (24 horas)</option>
+          </select>
+        </div>
+
+        <button type="button" id="btn-guardar-ajustes" class="btn-primary">Aceptar y Volver</button>
+      </div>
+    </div>
+
   </main>
 
   <script src="{{ url_for('static', filename='js/script.js') }}"></script>

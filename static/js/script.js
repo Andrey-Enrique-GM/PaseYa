@@ -37,6 +37,7 @@ const conceptoInput = document.getElementById("concepto-input");
 const montoInput = document.getElementById("monto-input");
 
 const btnVerOrdenes = document.getElementById("btn-ver-ordenes");
+const navActions = document.getElementById("nav-actions");
 const headerIntro = document.getElementById("header-intro");
 const moldesBar = document.getElementById("moldes-bar");
 
@@ -149,7 +150,7 @@ function mostrarVista(vistaActiva) {
   vistaActiva.classList.remove("hidden");
 
   const enSeleccion = vistaActiva === stepSelect;
-  btnVerOrdenes.classList.toggle("hidden", !enSeleccion);
+  navActions.classList.toggle("hidden", !enSeleccion);
   headerIntro.classList.toggle("hidden", !enSeleccion);
   moldesBar.classList.toggle("hidden", !enSeleccion);
 }
@@ -175,4 +176,47 @@ document.getElementById("btn-cancelar").addEventListener("click", () => {
 
 document.getElementById("btn-nuevo").addEventListener("click", () => {
   mostrarVista(stepSelect);
+});
+
+
+// Lógica del modal de Ajustes
+const modalAjustes = document.getElementById("modal-ajustes");
+const modeSimBtn = document.getElementById("mode-sim-btn");
+const modeProdBtn = document.getElementById("mode-prod-btn");
+const prodSecurityAlert = document.getElementById("prod-security-alert");
+const prodFields = document.getElementById("prod-fields");
+
+document.getElementById("btn-ajustes").addEventListener("click", () => {
+  modalAjustes.classList.remove("hidden");
+});
+
+function cerrarModalAjustes() {
+  // Al cerrar, regresa visualmente el selector al modo activo real (Simulación)
+  modeSimBtn.classList.add("active");
+  modeProdBtn.classList.remove("active");
+  prodSecurityAlert.classList.add("hidden");
+  prodFields.classList.add("hidden");
+  modalAjustes.classList.add("hidden");
+}
+
+document.getElementById("btn-cerrar-modal").addEventListener("click", cerrarModalAjustes);
+document.getElementById("btn-guardar-ajustes").addEventListener("click", cerrarModalAjustes);
+
+modalAjustes.addEventListener("click", (e) => {
+  if (e.target === modalAjustes) cerrarModalAjustes();
+});
+
+// Al hacer clic en "Modo Producción", muestra los campos requeridos bloqueados y la explicación de seguridad
+modeProdBtn.addEventListener("click", () => {
+  modeProdBtn.classList.add("active");
+  modeSimBtn.classList.remove("active");
+  prodSecurityAlert.classList.remove("hidden");
+  prodFields.classList.remove("hidden");
+});
+
+modeSimBtn.addEventListener("click", () => {
+  modeSimBtn.classList.add("active");
+  modeProdBtn.classList.remove("active");
+  prodSecurityAlert.classList.add("hidden");
+  prodFields.classList.add("hidden");
 });
