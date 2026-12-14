@@ -4,7 +4,8 @@ import base64
 import uuid
 import requests
 import qrcode
-from flask import Flask, render_template, request, jsonify
+from fpdf import FPDF
+from flask import Flask, render_template, request, jsonify, send_file
 from dotenv import load_dotenv
 from database import (
     init_db,
@@ -110,6 +111,88 @@ def api_estado_orden(orden_id):
     if not orden:
         return jsonify({"error": "Orden no encontrada"}), 404
     return jsonify(orden)
+
+
+@app.route("/api/orden/<orden_id>/comprobante.pdf", methods=["GET"])
+def descargar_comprobante_pdf(orden_id):
+    orden = obtener_orden(orden_id.upper())
+    if not orden or orden["estatus"] != "PAGADO":
+        return jsonify({"error": "Comprobante no disponible"}), 404
+
+    pdf = FPDF(orientation="P", unit="mm", format="A5")
+    pdf.add_page()
+
+    # Encabezado azul
+    pdf.set_fill_color(2, 132, 199)
+    pdf.rect(0, 0, 148, 28, style="F")
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 20)
+    pdf.set_xy(12, 8)
+    pdf.cell(0, 10, "PaseYa - Comprobante Digital", ln=True)
+
+    # Recuadro destacado con el código de acceso
+    pdf.set_fill_color(240, 249, 255)
+    pdf.set_draw_color(6, 182, 212)
+    pdf.rect(12, 36, 124, 32, style="DF")
+
+    pdf.set_text_color(2, 132, 199)
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.set_xy(12, 40)
+    pdf.cell(124, 5, "CODIGO / FICHA DE ACCESO", align="C", ln=True)
+
+    pdf.set_text_color(15, 23, 42)
+    pdf.set_font("Helvetica", "B", 22)
+    pdf.cell(124, 12, str(orden["codigo_acceso"]), align="C", ln=True)
+
+    pdf.set_text_color(5, 150, 105)
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.cell(124, 6, f"Valido hasta las {orden['expira_en']}", align="C", ln=True)
+
+    # Detalles de la transacción
+    pdf.set_xy(12, 76)
+    pdf.set_text_color(15, 23, 42)
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.cell(0, 8, "Detalle de Liquidacion", ln=True)
+
+    filas = [
+        ("Folio de Orden:", str(orden["id"])),
+        ("Referencia:", str(orden["referencia_pey"])),
+        ("Concepto:", str(orden["concepto"]).encode("latin-1", "replace").decode("latin-1")),
+        ("Monto Pagado:", f"${float(orden['monto']):.2f} MXN"),
+        ("Estatus:", str(orden["estatus"])),
+        ("Hora Liquidacion:", str(orden["pagado_en"]).replace("T", " ")),
+    ]
+
+    for etiqueta, valor in filas:
+        pdf.set_x(12)
+        pdf.set_font("Helvetica", "", 10)
+        pdf.set_text_color(100, 116, 139)
+        pdf.cell(48, 8, etiqueta)
+        pdf.set_font("Helvetica", "B", 10)
+        pdf.set_text_color(15, 23, 42)
+        pdf.cell(76, 8, valor, align="R", ln=True)
+
+    # Pie de comprobante
+    pdf.set_xy(12, 145)
+    pdf.set_font("Helvetica", "I", 8)
+    pdf.set_text_color(100, 116, 139)
+    pdf.multi_cell(
+        124,
+        4,
+        "Comprobante generado automaticamente por PaseYa tras confirmacion de pago.",
+        align="C",
+    )
+
+    buffer = io.BytesIO()
+    pdf.output(buffer)
+    buffer.seek(0)
+
+    return send_file(
+        buffer,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"PaseYa_{orden['id']}.pdf",
+    )
 
 
 @app.route("/webhook/pey", methods=["POST"])

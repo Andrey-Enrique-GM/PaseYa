@@ -461,3 +461,29 @@ h2 { font-size: 1.25rem; margin-bottom: 1rem; text-align: center; color: var(--t
 .unlock-pop {
   animation: unlockPop 0.45s ease-out forwards;
 }
+
+
+.btn-copy {
+  background: #ffffff;
+  color: var(--accent);
+  border: 1px solid #bae6fd;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 0.6rem;
+  transition: all 0.2s;
+}
+
+.btn-copy:hover {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.btn-link {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}

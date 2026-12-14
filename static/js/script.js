@@ -149,6 +149,11 @@ function mostrarPaseDesbloqueado(orden) {
   document.getElementById("rec-monto").textContent = `$${Number(orden.monto).toFixed(2)} MXN`;
   document.getElementById("rec-hora").textContent = orden.pagado_en;
 
+  const btnPdf = document.getElementById("btn-descargar-pdf");
+  if (btnPdf) {
+    btnPdf.href = `/api/orden/${orden.id}/comprobante.pdf`;
+  }
+
   mostrarVista(stepUnlocked);
   stepUnlocked.classList.remove("unlock-pop");
   void stepUnlocked.offsetWidth; // Reinicia animación CSS
@@ -265,4 +270,21 @@ function reproducirSonidoConfirmacion() {
   } catch (e) {
     // Si el navegador bloquea el audio, continúa sin interrumpir el flujo
   }
+}
+
+
+const btnCopiarCodigo = document.getElementById("btn-copiar-codigo");
+if (btnCopiarCodigo) {
+  btnCopiarCodigo.addEventListener("click", async () => {
+    const codigo = document.getElementById("unlocked-code").textContent.trim();
+    try {
+      await navigator.clipboard.writeText(codigo);
+      btnCopiarCodigo.textContent = "¡Copiado!";
+      setTimeout(() => {
+        btnCopiarCodigo.textContent = "Copiar Código";
+      }, 1800);
+    } catch (e) {
+      alert("Código: " + codigo);
+    }
+  });
 }

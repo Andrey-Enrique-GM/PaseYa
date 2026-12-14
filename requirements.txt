@@ -5,3 +5,4 @@ qrcode[pil]==8.0
 PyMySQL==1.1.1
 cryptography==44.0.0
 gunicorn==23.0.0
+fpdf2==2.8.2
