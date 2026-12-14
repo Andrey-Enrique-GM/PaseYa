@@ -39,6 +39,7 @@
               <th>Monto</th>
               <th>Estatus</th>
               <th>Código / Ficha</th>
+              <th>Expira</th>
               <th>Creado</th>
             </tr>
           </thead>
@@ -56,6 +57,7 @@
                 {% endif %}
               </td>
               <td><code>{{ o.codigo_acceso or '—' }}</code></td>
+              <td>{{ o.expira_en or '—' }}</td>
               <td>{{ o.creado_en.replace('T', ' ') }}</td>
             </tr>
             {% endfor %}

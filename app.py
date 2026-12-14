@@ -65,6 +65,14 @@ def api_crear_cobro():
     if monto <= 0:
         return jsonify({"error": "El monto debe ser mayor a 0"}), 400
 
+    try:
+        vigencia_minutos = int(data.get("vigencia_minutos", 60))
+    except (ValueError, TypeError):
+        vigencia_minutos = 60
+
+    if vigencia_minutos not in (30, 60, 180, 1440):
+        vigencia_minutos = 60
+
     referencia_pey = f"PEY-{uuid.uuid4().hex[:10].upper()}"
     qr_payload = f"PASEYA|{referencia_pey}|{monto}|{concepto}"
 
@@ -91,7 +99,7 @@ def api_crear_cobro():
         except requests.RequestException as exc:
             return jsonify({"error": f"Error conectando con pey: {exc}"}), 502
 
-    orden = crear_orden(concepto, monto, referencia_pey, qr_payload)
+    orden = crear_orden(concepto, monto, referencia_pey, qr_payload, vigencia_minutos)
     orden["qr_base64"] = generar_qr_base64(qr_payload)
     return jsonify(orden), 201
 
@@ -116,9 +124,7 @@ def webhook_pey():
         return jsonify({"error": "Orden no encontrada"}), 404
 
     if estatus in ("PAGADO", "LIQUIDADO", "PAID", "COMPLETED") or SIMULATION_MODE:
-        # Asigna 24 horas (1440 min) si el monto es >= 15 MXN, o 1 hora (60 min) en caso contrario
-        minutos = 1440 if orden["monto"] >= 15.0 else 60
-        orden_actualizada = confirmar_pago(orden["id"], minutos_validez=minutos)
+        orden_actualizada = confirmar_pago(orden["id"])
         return jsonify({"ok": True, "orden": orden_actualizada}), 200
 
     return jsonify({"ok": True, "mensaje": "Evento recibido sin cambio de estado"}), 200

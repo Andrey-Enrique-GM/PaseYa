@@ -37,11 +37,24 @@ def init_db():
                     referencia_pey VARCHAR(100) UNIQUE,
                     qr_data TEXT,
                     codigo_acceso VARCHAR(32),
+                    vigencia_minutos INT NOT NULL DEFAULT 60,
                     creado_en VARCHAR(30) NOT NULL,
                     pagado_en VARCHAR(30),
                     expira_en VARCHAR(20)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             """)
+            # Si la tabla ya existía sin esta columna, la agrega sin perder registros
+            cursor.execute("""
+                SELECT COUNT(*) AS existe
+                FROM information_schema.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'ordenes'
+                  AND COLUMN_NAME = 'vigencia_minutos';
+            """)
+            if cursor.fetchone()["existe"] == 0:
+                cursor.execute(
+                    "ALTER TABLE ordenes ADD COLUMN vigencia_minutos INT NOT NULL DEFAULT 60 AFTER codigo_acceso;"
+                )
     finally:
         conn.close()
 
@@ -53,7 +66,13 @@ def _serializar_orden(row: dict | None) -> dict | None:
     return row
 
 
-def crear_orden(concepto: str, monto: float, referencia_pey: str, qr_data: str) -> dict:
+def crear_orden(
+    concepto: str,
+    monto: float,
+    referencia_pey: str,
+    qr_data: str,
+    vigencia_minutos: int = 60,
+) -> dict:
     orden_id = str(uuid.uuid4())[:8].upper()
     ahora = datetime.now().isoformat(timespec="seconds")
     conn = get_connection()
@@ -61,10 +80,10 @@ def crear_orden(concepto: str, monto: float, referencia_pey: str, qr_data: str) 
         with conn.cursor() as cursor:
             cursor.execute(
                 """
-                INSERT INTO ordenes (id, concepto, monto, estatus, referencia_pey, qr_data, creado_en)
-                VALUES (%s, %s, %s, 'PENDIENTE', %s, %s, %s)
+                INSERT INTO ordenes (id, concepto, monto, estatus, referencia_pey, qr_data, vigencia_minutos, creado_en)
+                VALUES (%s, %s, %s, 'PENDIENTE', %s, %s, %s, %s)
                 """,
-                (orden_id, concepto, monto, referencia_pey, qr_data, ahora),
+                (orden_id, concepto, monto, referencia_pey, qr_data, vigencia_minutos, ahora),
             )
     finally:
         conn.close()
@@ -93,10 +112,16 @@ def obtener_por_referencia(referencia_pey: str) -> dict | None:
         conn.close()
 
 
-def confirmar_pago(orden_id: str, minutos_validez: int = 60) -> dict | None:
+def confirmar_pago(orden_id: str) -> dict | None:
+    orden = obtener_orden(orden_id)
+    if not orden:
+        return None
+
+    minutos_validez = int(orden.get("vigencia_minutos") or 60)
     ahora = datetime.now()
     expira = ahora + timedelta(minutes=minutos_validez)
     codigo_acceso = f"PASE-{secrets.token_hex(3).upper()}"
+
     conn = get_connection()
     try:
         with conn.cursor() as cursor:

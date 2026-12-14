@@ -53,6 +53,8 @@ function cargarMolde(clave) {
   document.getElementById("opcion-2-titulo").textContent = data.opciones[1].titulo;
   document.getElementById("opcion-2-precio").textContent = `$${data.opciones[1].monto} MXN`;
 
+  document.getElementById("cfg-vigencia").value = clave === "concierto" ? "1440" : "60";
+
   seleccionarOpcion(0);
 }
 
@@ -82,6 +84,7 @@ opcion2Btn.addEventListener("click", () => seleccionarOpcion(1));
 document.getElementById("btn-generar").addEventListener("click", async () => {
   const concepto = conceptoInput.value.trim();
   const monto = parseFloat(montoInput.value);
+  const vigenciaMinutos = parseInt(document.getElementById("cfg-vigencia").value, 10) || 60;
 
   if (!concepto || isNaN(monto) || monto <= 0) {
     alert("Ingresa un concepto y un monto válido.");
@@ -91,7 +94,11 @@ document.getElementById("btn-generar").addEventListener("click", async () => {
   const resp = await fetch("/api/crear-cobro", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ concepto, monto }),
+    body: JSON.stringify({
+      concepto,
+      monto,
+      vigencia_minutos: vigenciaMinutos,
+    }),
   });
 
   const data = await resp.json();
@@ -150,9 +157,9 @@ function mostrarVista(vistaActiva) {
   vistaActiva.classList.remove("hidden");
 
   const enSeleccion = vistaActiva === stepSelect;
-  navActions.classList.toggle("hidden", !enSeleccion);
-  headerIntro.classList.toggle("hidden", !enSeleccion);
-  moldesBar.classList.toggle("hidden", !enSeleccion);
+  if (navActions) navActions.classList.toggle("hidden", !enSeleccion);
+  if (headerIntro) headerIntro.classList.toggle("hidden", !enSeleccion);
+  if (moldesBar) moldesBar.classList.toggle("hidden", !enSeleccion);
 }
 
 
