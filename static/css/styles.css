@@ -42,6 +42,7 @@ body {
 .accent {
   background: linear-gradient(90deg, var(--accent), var(--accent-cyan));
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 .subtitle { color: var(--muted); font-size: 0.95rem; margin-top: 0.3rem; }

@@ -5,6 +5,7 @@ import uuid
 import requests
 import qrcode
 from fpdf import FPDF
+from fpdf.enums import XPos, YPos
 from flask import Flask, render_template, request, jsonify, send_file
 from dotenv import load_dotenv
 from database import (
@@ -128,7 +129,7 @@ def descargar_comprobante_pdf(orden_id):
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "B", 20)
     pdf.set_xy(12, 8)
-    pdf.cell(0, 10, "PaseYa - Comprobante Digital", ln=True)
+    pdf.cell(0, 10, "PaseYa - Comprobante Digital", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     # Recuadro destacado con el código de acceso
     pdf.set_fill_color(240, 249, 255)
@@ -138,21 +139,23 @@ def descargar_comprobante_pdf(orden_id):
     pdf.set_text_color(2, 132, 199)
     pdf.set_font("Helvetica", "B", 9)
     pdf.set_xy(12, 40)
-    pdf.cell(124, 5, "CODIGO / FICHA DE ACCESO", align="C", ln=True)
+    pdf.cell(124, 5, "CODIGO / FICHA DE ACCESO", align="C", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     pdf.set_text_color(15, 23, 42)
     pdf.set_font("Helvetica", "B", 22)
-    pdf.cell(124, 12, str(orden["codigo_acceso"]), align="C", ln=True)
+    pdf.set_x(12)
+    pdf.cell(124, 12, str(orden["codigo_acceso"]), align="C", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     pdf.set_text_color(5, 150, 105)
     pdf.set_font("Helvetica", "B", 9)
-    pdf.cell(124, 6, f"Valido hasta las {orden['expira_en']}", align="C", ln=True)
+    pdf.set_x(12)
+    pdf.cell(124, 6, f"Valido hasta las {orden['expira_en']}", align="C", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     # Detalles de la transacción
     pdf.set_xy(12, 76)
     pdf.set_text_color(15, 23, 42)
     pdf.set_font("Helvetica", "B", 11)
-    pdf.cell(0, 8, "Detalle de Liquidacion", ln=True)
+    pdf.cell(0, 8, "Detalle de Liquidacion", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     filas = [
         ("Folio de Orden:", str(orden["id"])),
@@ -170,7 +173,7 @@ def descargar_comprobante_pdf(orden_id):
         pdf.cell(48, 8, etiqueta)
         pdf.set_font("Helvetica", "B", 10)
         pdf.set_text_color(15, 23, 42)
-        pdf.cell(76, 8, valor, align="R", ln=True)
+        pdf.cell(76, 8, valor, align="R", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     # Pie de comprobante
     pdf.set_xy(12, 145)
