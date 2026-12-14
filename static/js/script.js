@@ -148,7 +148,12 @@ function mostrarPaseDesbloqueado(orden) {
   document.getElementById("rec-concepto").textContent = orden.concepto;
   document.getElementById("rec-monto").textContent = `$${Number(orden.monto).toFixed(2)} MXN`;
   document.getElementById("rec-hora").textContent = orden.pagado_en;
+
   mostrarVista(stepUnlocked);
+  stepUnlocked.classList.remove("unlock-pop");
+  void stepUnlocked.offsetWidth; // Reinicia animación CSS
+  stepUnlocked.classList.add("unlock-pop");
+  reproducirSonidoConfirmacion();
 }
 
 
@@ -197,6 +202,7 @@ document.getElementById("btn-ajustes").addEventListener("click", () => {
   modalAjustes.classList.remove("hidden");
 });
 
+
 function cerrarModalAjustes() {
   // Al cerrar, regresa visualmente el selector al modo activo real (Simulación)
   modeSimBtn.classList.add("active");
@@ -227,3 +233,36 @@ modeSimBtn.addEventListener("click", () => {
   prodSecurityAlert.classList.add("hidden");
   prodFields.classList.add("hidden");
 });
+
+
+function reproducirSonidoConfirmacion() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    const ctx = new AudioCtx();
+    const ahora = ctx.currentTime;
+
+    // Dos notas ascendentes (Do6 -> Mi6) tipo campanita de cobro aprobado
+    const notas = [1046.5, 1318.5];
+    notas.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, ahora + i * 0.12);
+
+      gain.gain.setValueAtTime(0.001, ahora + i * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.18, ahora + i * 0.12 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ahora + i * 0.12 + 0.35);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(ahora + i * 0.12);
+      osc.stop(ahora + i * 0.12 + 0.36);
+    });
+  } catch (e) {
+    // Si el navegador bloquea el audio, continúa sin interrumpir el flujo
+  }
+}
