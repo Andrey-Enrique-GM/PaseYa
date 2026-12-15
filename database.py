@@ -1,13 +1,24 @@
 import os
 import uuid
 import secrets
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import pymysql
 from pymysql.cursors import DictCursor
 from dotenv import load_dotenv
 
 load_dotenv()
 
+APP_TIMEZONE = os.getenv("APP_TIMEZONE", "America/Hermosillo")
+
+
+
+def ahora_local() -> datetime:
+    try:
+        return datetime.now(ZoneInfo(APP_TIMEZONE))
+    except ZoneInfoNotFoundError:
+        # Respaldo explícito UTC-7
+        return datetime.now(timezone(timedelta(hours=-7)))
 
 
 def get_connection():
@@ -74,7 +85,7 @@ def crear_orden(
     vigencia_minutos: int = 60,
 ) -> dict:
     orden_id = str(uuid.uuid4())[:8].upper()
-    ahora = datetime.now().isoformat(timespec="seconds")
+    ahora = ahora_local().strftime("%Y-%m-%dT%H:%M:%S")
     conn = get_connection()
     try:
         with conn.cursor() as cursor:
@@ -118,7 +129,7 @@ def confirmar_pago(orden_id: str) -> dict | None:
         return None
 
     minutos_validez = int(orden.get("vigencia_minutos") or 60)
-    ahora = datetime.now()
+    ahora = ahora_local()
     expira = ahora + timedelta(minutes=minutos_validez)
     codigo_acceso = f"PASE-{secrets.token_hex(3).upper()}"
 
@@ -136,7 +147,7 @@ def confirmar_pago(orden_id: str) -> dict | None:
                 """,
                 (
                     codigo_acceso,
-                    ahora.isoformat(timespec="seconds"),
+                    ahora.strftime("%Y-%m-%dT%H:%M:%S"),
                     expira.strftime("%H:%M:%S"),
                     orden_id,
                 ),
